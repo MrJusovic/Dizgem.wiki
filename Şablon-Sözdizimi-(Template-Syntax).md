@@ -174,7 +174,7 @@ Yönetim panelinde oluşturulan ve `theme.json` dosyanızda tanımlanan menüler
     @* 'theme.json' dosyanızda tanımladığınız 'primary_navigation' 
        adlı menü konumunu render eder. *@
     
-    @Html.Raw(await MenuService.RenderMenuAsync("primary_navigation"))
+    @await MenuService.RenderMenuAsync("primary_navigation")
     ```
 
 ### 3. `SettingsService` (`ISettingsService`)
