@@ -136,3 +136,66 @@ Bu örnek, IPostService (veya somut sınıfı PostService) servisini sayfaya enj
     }
 </ol>
 ```
+
+## Global Olarak Kullanılabilen Servisler
+
+Dizgem'in global `Themes/_ViewImports.cshtml` dosyası sayesinde, tüm tema dosyalarınız (`.cshtml`) aşağıdaki servislere doğrudan erişebilir.
+
+Bu servisler, sayfanızın ana `@model` nesnesinden bağımsız olarak veri çekmenize olanak tanır (örn: Footer'da "Son Yazılar" widget'ı yapmak için).
+
+### 1. `postService` (`IPostService`)
+
+Blog sistemiyle ilgili tüm verileri çekmek için kullanılır.
+
+* **Metotlar:** `GetPublishedPostsAsync()`, `GetPostBySlugAsync()`, `GetPostArchiveAsync()`
+* **Örnek (Son 5 Yazı Widget'ı):**
+    ```csharp
+    @{
+        var latestPosts = await postService.GetPublishedPostsAsync(page: 1, pageSize: 5);
+    }
+    <ul>
+        @foreach (var post in latestPosts?.Posts ?? [])
+        {
+            <li>
+                <a asp-route="PostDetail" asp-route-slug="@post.Slug">
+                    @post.Title
+                </a>
+            </li>
+        }
+    </ul>
+    ```
+
+### 2. `MenuService` (`IMenuService`)
+
+Yönetim panelinde oluşturulan ve `theme.json` dosyanızda tanımlanan menüleri çekmek ve HTML olarak render etmek için kullanılır.
+
+* **Örnek (Ana Menüyü Çekme):**
+    ```csharp
+    @* 'theme.json' dosyanızda tanımladığınız 'primary_navigation' 
+       adlı menü konumunu render eder. *@
+    
+    @Html.Raw(await MenuService.RenderMenuAsync("primary_navigation"))
+    ```
+
+### 3. `SettingsService` (`ISettingsService`)
+
+Genel site ayarlarını (Site Başlığı, Açıklaması vb.) çekmek için kullanılır. `DizgemHelper.CreateMetaTags` zaten bu servisi kullanır, ancak siz de doğrudan erişebilirsiniz.
+
+* **Örnek (Site Başlığını Gösterme):**
+    ```csharp
+    <a class="navbar-brand" href="/">
+        @SettingsService.Current.SiteTitle
+    </a>
+    ```
+
+### 4. `CommentService` (`ICommentService`)
+```csharp
+// ilgili sayfalarda otomatik olarak ViewData kısmına eklenir
+
+var postId = ViewData["PostId"] as Guid?;
+var pageId = ViewData["PageId"] as Guid?;
+
+var settings = SettingsService.Current;
+var comments = await CommentService.GetCommentsAsync(postId, pageId);
+```
+Bir yazıya ait yorumları listelemek veya yeni yorum göndermek (form yönetimi) için kullanılır. `_CommentsPartial.cshtml` dosyasında sıkça kullanılır.
