@@ -102,3 +102,19 @@ GrapesJS editörü, Dizgem CMS üzerinde geliştirilen **FormHandler** modülü 
 * FormHandler, toplanan verilerin nasıl işleneceğine karar vermenizi sağlar:
     * Verileri **e-posta** ile size gönderebilir.
     * Verileri doğrudan **veritabanına (DB) kaydedebilir**.
+
+# Global Devralma (Inheritance) ve Servisler
+
+ÖNEMLİ: Tema geliştiricisi olarak using Dizgem.Models; veya @inject IPostService postService gibi direktifleri her sayfaya eklemenize gerek yoktur.
+
+Dizgem, Themes/ ana klasöründe bulunan global bir _ViewImports.cshtml dosyası içerir. Sizin temanız da dahil olmak üzere tüm temalar bu dosyadaki tanımlamaları otomatik olarak miras alır.
+
+Bu global dosya sayesinde, tüm .cshtml dosyalarınız aşağıdaki servis ve helper'lara doğrudan erişebilir:
+
+* IPostService (değişken adı: postService)
+* ISettingsService (değişken adı: SettingsService)
+* IMenuService (değişken adı: MenuService)
+* ICommentService (değişken adı: CommentService)
+* Dizgem.Helpers
+
+Ve tüm Microsoft.AspNetCore.Mvc.TagHelpers (örn: asp-route)
